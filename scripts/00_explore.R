@@ -30,3 +30,17 @@ example_isolates |> group_by(ward) |> summarise(n = n(), max(age), min(age))
 example_isolates |> count(patient, sort = TRUE)
 # first isolates
 example_isolates |> filter(first_isolate()) |> nrow()
+
+# For each patient: in how many different wards did they appear?
+example_isolates |>
+  group_by(patient) |>
+  summarise(n_wards = n_distinct(ward)) |>
+  count(n_wards)
+
+d <- example_isolates |>
+  mutate(is_first = first_isolate(info = FALSE))
+
+ecoli <- d |> filter(mo_name(mo) == "Escherichia coli")
+
+ecoli |> summarise(n_rows = n(), r_all = resistance(AMX))
+ecoli |> filter(is_first) |> summarise(n_rows = n(), r_first = resistance(AMX))
